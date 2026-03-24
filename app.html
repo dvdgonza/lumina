@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Para Nathali</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#FAF8F4;--cream:#F3EFE7;--parchment:#EAE4D8;
+  --warm-100:#E8DDD0;--text:#2A2420;--text-mid:#6B5F54;--text-soft:#9C8E84;
+  --blue-soft:#C8D9E8;--blue-mid:#8FAFC8;--blue-deep:#4A7A9B;
+  --gold:#C8A96E;--gold-light:#E8D5A8;--gold-pale:#F5EDD8;
+  --rose:#D4A8A0;--rose-pale:#F5EDE8;--rose-mid:#C49088;
+  --shadow:rgba(42,36,32,.08);--shadow-lg:rgba(42,36,32,.16);
+  --nav-w:76px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;background:var(--ivory);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 50% at 15% 20%,rgba(200,215,232,.18) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 60% at 85% 80%,rgba(200,169,110,.09) 0%,transparent 60%)}
+
+/* ══ SPLASH ══ */
+#splash{position:fixed;inset:0;z-index:999;background:linear-gradient(155deg,#0E1820,#1A2D42,#253F5C);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1.2s,transform 1.2s}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-cross{width:54px;height:54px;position:relative;margin-bottom:34px;animation:gpulse 3s ease-in-out infinite}
+.sp-cross::before,.sp-cross::after{content:'';position:absolute;background:var(--gold);border-radius:4px}
+.sp-cross::before{width:7px;height:54px;left:23px;top:0}
+.sp-cross::after{width:54px;height:7px;top:23px;left:0}
+@keyframes gpulse{0%,100%{filter:drop-shadow(0 0 10px rgba(200,169,110,.4))}50%{filter:drop-shadow(0 0 32px rgba(200,169,110,1))}}
+.sp-t{font-family:'Cormorant Garamond',serif;font-size:clamp(48px,9vw,74px);font-weight:300;color:var(--ivory);letter-spacing:12px;opacity:0;animation:frise 1.2s .4s forwards}
+.sp-s{font-size:12px;color:rgba(250,248,244,.45);letter-spacing:5px;text-transform:uppercase;margin:8px 0 56px;opacity:0;animation:frise 1.2s .7s forwards}
+.sp-v{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:rgba(200,169,110,.82);max-width:340px;text-align:center;line-height:1.95;margin-bottom:58px;opacity:0;animation:frise 1.2s 1s forwards}
+.sp-btn{background:transparent;border:1px solid rgba(200,169,110,.5);color:var(--gold-light);padding:15px 52px;border-radius:40px;font-family:'Jost',sans-serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;cursor:pointer;transition:all .4s;opacity:0;animation:frise 1.2s 1.3s forwards}
+.sp-btn:hover{background:rgba(200,169,110,.1);border-color:var(--gold);letter-spacing:5px}
+@keyframes frise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ APP ══ */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--nav-w);background:rgba(250,248,244,.94);backdrop-filter:blur(24px);border-right:1px solid rgba(200,169,110,.13);display:flex;flex-direction:column;align-items:center;padding:20px 0;z-index:100;box-shadow:2px 0 24px var(--shadow)}
+.sb-logo{font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--gold);font-weight:500;margin-bottom:32px;writing-mode:vertical-rl;letter-spacing:5px;text-transform:uppercase}
+.nav-items{flex:1;display:flex;flex-direction:column;gap:2px;width:100%;padding:0 7px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:13px;cursor:pointer;border:1px solid transparent;background:none;font-family:'Jost',sans-serif;width:100%;transition:all .22s}
+.ni:hover{background:var(--cream)}
+.ni.active{background:var(--gold-pale);border-color:rgba(200,169,110,.3)}
+.ni .ic{font-size:18px;line-height:1}
+.ni .lb{font-size:8px;font-weight:500;color:var(--text-soft);letter-spacing:1px;text-transform:uppercase}
+.ni.active .lb{color:var(--gold)}
+.main{margin-left:var(--nav-w);min-height:100vh}
+.page{display:none;animation:pin .42s ease}
+.page.active{display:block}
+@keyframes pin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.topbar{padding:17px 40px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(200,169,110,.1);background:rgba(250,248,244,.72);backdrop-filter:blur(16px);position:sticky;top:0;z-index:50}
+.tb-title{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:400}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-date{font-size:11px;font-weight:300;color:var(--text-soft);letter-spacing:1.5px}
+.tb-badge{background:var(--gold-pale);border:1px solid rgba(200,169,110,.3);border-radius:20px;padding:4px 12px;font-size:10px;color:var(--gold);font-weight:500;letter-spacing:1px;text-transform:uppercase}
+
+/* ══ HOME ══ */
+.home-hero{padding:50px 44px 34px;position:relative;overflow:hidden}
+.home-hero::after{content:'"';font-family:'Cormorant Garamond',serif;font-size:440px;line-height:1;color:rgba(200,169,110,.04);position:absolute;top:-50px;right:-10px;pointer-events:none}
+.h-pill{display:inline-flex;align-items:center;gap:7px;background:var(--gold-pale);border:1px solid rgba(200,169,110,.28);border-radius:30px;padding:5px 14px;margin-bottom:18px;font-size:11px;color:var(--gold);font-weight:500;letter-spacing:2px;text-transform:uppercase}
+.h-hl{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4.5vw,58px);font-weight:300;line-height:1.18;margin-bottom:18px}
+.h-verse{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--text-mid);line-height:1.9;max-width:540px;border-left:2.5px solid var(--gold);padding-left:22px;margin-bottom:40px}
+.h-stats{display:flex;gap:1px;background:rgba(200,169,110,.14);border:1px solid rgba(200,169,110,.14);border-radius:18px;overflow:hidden;margin:0 44px 32px}
+.hs{flex:1;background:white;padding:17px 16px;text-align:center}
+.hs-n{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;color:var(--gold);line-height:1}
+.hs-l{font-size:9px;color:var(--text-soft);margin-top:4px;letter-spacing:1px;text-transform:uppercase}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:0 44px 44px}
+.hcard{background:white;border:1px solid rgba(200,169,110,.18);border-radius:22px;padding:26px 22px;cursor:pointer;transition:all .28s;box-shadow:0 2px 14px var(--shadow);position:relative;overflow:hidden}
+.hcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),transparent);transform:scaleX(0);transform-origin:left;transition:transform .32s}
+.hcard:hover{transform:translateY(-4px);box-shadow:0 10px 32px var(--shadow-lg)}
+.hcard:hover::after{transform:scaleX(1)}
+.hc-ic{font-size:28px;margin-bottom:12px}
+.hc-t{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:500;margin-bottom:6px}
+.hc-d{font-size:12px;color:var(--text-soft);line-height:1.7;font-weight:300}
+.vod{margin:0 44px 26px;background:linear-gradient(145deg,#162335,#213650);border-radius:22px;padding:30px 34px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(22,35,53,.3)}
+.vod::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 80% at 90% 10%,rgba(200,169,110,.16) 0%,transparent 60%)}
+.vod-tag{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(200,169,110,.62);margin-bottom:12px;font-weight:500}
+.vod-t{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2.2vw,21px);font-weight:300;color:var(--ivory);line-height:1.75;margin-bottom:10px;position:relative;z-index:1}
+.vod-r{font-size:12px;color:rgba(200,169,110,.78);font-weight:400}
+
+/* ══ CHAT ══ */
+.chat-layout{display:flex;height:calc(100vh - 59px);padding:20px 34px;gap:20px}
+.chat-main{flex:1;display:flex;flex-direction:column;min-width:0}
+.chat-sb{width:268px;flex-shrink:0;display:flex;flex-direction:column;gap:14px;overflow-y:auto}
+.msgs{flex:1;overflow-y:auto;padding:4px 0 10px;scrollbar-width:thin;scrollbar-color:var(--parchment) transparent}
+.mrow{display:flex;gap:10px;margin-bottom:18px;align-items:flex-end}
+.mrow.u{flex-direction:row-reverse}
+.mav{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:linear-gradient(135deg,var(--blue-soft),var(--blue-mid));box-shadow:0 2px 10px rgba(74,122,155,.2)}
+.mrow.u .mav{background:linear-gradient(135deg,var(--gold-pale),var(--gold-light))}
+.mc{max-width:70%}
+.mb{padding:13px 17px;border-radius:18px 18px 18px 4px;background:white;border:1px solid rgba(200,169,110,.15);font-size:14px;line-height:1.8;color:var(--text);box-shadow:0 2px 12px var(--shadow)}
+.mrow.u .mb{border-radius:18px 18px 4px 18px;background:linear-gradient(140deg,#1A2D42,#263F5C);color:var(--ivory);border-color:transparent}
+.ai-tag{display:inline-flex;align-items:center;gap:5px;background:var(--gold-pale);border:1px solid rgba(200,169,110,.32);border-radius:20px;padding:3px 11px;font-size:10px;color:var(--gold);margin-bottom:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
+.ai-lbl{font-size:9px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-soft);margin:9px 0 4px}
+.vbox{background:linear-gradient(135deg,rgba(200,215,232,.2),rgba(200,169,110,.07));border:1px solid rgba(200,169,110,.2);border-radius:13px;padding:12px 15px;margin-top:11px}
+.vbt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--text-mid);line-height:1.75}
+.vbr{font-size:11px;color:var(--gold);margin-top:4px;font-weight:600;letter-spacing:1px}
+.ai-tool{background:rgba(200,215,232,.15);border:1px solid rgba(143,175,200,.25);border-radius:12px;padding:11px 14px;margin-top:10px}
+.ai-tool-lbl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--blue-deep);margin-bottom:5px;font-weight:600}
+.ai-tool-txt{font-size:13px;color:var(--text-mid);line-height:1.75}
+.mtime{font-size:10px;color:var(--text-soft);margin-top:4px;padding:0 3px}
+.typing-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:13px}
+.tbub{background:white;border:1px solid rgba(200,169,110,.15);border-radius:18px 18px 18px 4px;padding:13px 17px;display:flex;gap:5px;align-items:center;box-shadow:0 2px 12px var(--shadow)}
+.td{width:7px;height:7px;border-radius:50%;background:var(--blue-mid);animation:tdot 1.4s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-7px);opacity:1}}
+.cinput-bar{display:flex;gap:10px;align-items:flex-end;padding-top:13px;border-top:1px solid rgba(200,169,110,.13)}
+.cta{flex:1;border:1.5px solid var(--parchment);border-radius:16px;padding:12px 17px;font-family:'Jost',sans-serif;font-size:14px;resize:none;background:white;color:var(--text);outline:none;max-height:130px;line-height:1.6;transition:border-color .22s,box-shadow .22s}
+.cta:focus{border-color:rgba(200,169,110,.48);box-shadow:0 0 0 3px rgba(200,169,110,.09)}
+.csend{width:46px;height:46px;border-radius:50%;border:none;background:linear-gradient(140deg,#1A2D42,#3A6080);color:white;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .22s;box-shadow:0 4px 16px rgba(26,45,66,.32)}
+.csend:hover{transform:scale(1.09);box-shadow:0 7px 22px rgba(26,45,66,.42)}
+.cs-card{background:white;border:1px solid rgba(200,169,110,.16);border-radius:18px;padding:18px;box-shadow:0 2px 12px var(--shadow)}
+.cs-t{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:500;margin-bottom:11px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--cream);border:1px solid var(--warm-100);border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer;transition:all .18s;white-space:nowrap}
+.chip:hover,.chip.sel{background:var(--gold-pale);border-color:rgba(200,169,110,.48);color:var(--gold)}
+
+/* ══ DEVOCIONAL ══ */
+.devot-wrap{padding:30px 44px;max-width:900px}
+.devot-hero{border-radius:26px;padding:48px 46px;position:relative;overflow:hidden;margin-bottom:26px;box-shadow:0 14px 48px rgba(14,24,32,.35)}
+.devot-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 55% 70% at 85% 15%,rgba(200,169,110,.18) 0%,transparent 60%)}
+.devot-tag{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(200,169,110,.75);margin-bottom:16px;font-weight:500;position:relative;z-index:1}
+.dvm{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,2.8vw,30px);font-weight:300;color:var(--ivory);line-height:1.72;margin-bottom:14px;position:relative;z-index:1}
+.dvr{font-size:13px;color:rgba(200,169,110,.82);font-weight:500;position:relative;z-index:1}
+.dtabs{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap}
+.dtab{background:var(--cream);border:1.5px solid var(--warm-100);border-radius:30px;padding:7px 16px;cursor:pointer;font-family:'Jost',sans-serif;font-size:11px;font-weight:500;transition:all .2s;color:var(--text-mid)}
+.dtab.active{background:var(--gold-pale);border-color:rgba(200,169,110,.48);color:var(--gold)}
+.dpanel{display:none}
+.dpanel.active{display:block;animation:fin .32s ease}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.dcard{background:white;border:1px solid rgba(200,169,110,.16);border-radius:22px;padding:32px 36px;box-shadow:0 2px 14px var(--shadow)}
+.dcard+.dcard{margin-top:16px}
+.dsect{font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.dsect::after{content:'';flex:1;height:1px;background:rgba(200,169,110,.18)}
+.dcard p{font-size:15px;line-height:2;color:var(--text-mid);font-weight:300}
+.dcard p.pt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px}
+.dev-theme{display:inline-flex;align-items:center;gap:6px;background:var(--gold-pale);border:1px solid rgba(200,169,110,.3);border-radius:20px;padding:4px 12px;font-size:10px;color:var(--gold);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;position:relative;z-index:1}
+.dev-verse-box{background:rgba(200,215,232,.18);border:1px solid rgba(200,215,232,.4);border-radius:14px;padding:16px 20px;margin:16px 0;position:relative;z-index:1}
+.dev-verse-t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--ivory);line-height:1.75;margin-bottom:6px}
+.dev-verse-r{font-size:12px;color:rgba(200,169,110,.8);font-weight:600;letter-spacing:1px}
+.dev-psych{background:rgba(200,169,110,.08);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0;position:relative;z-index:1}
+.dev-psych-lbl{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.dev-psych p{font-size:13px;color:var(--ivory);opacity:.82;line-height:1.78;margin:0}
+.dcard .dev-insight{background:rgba(212,168,160,.12);border:1px solid rgba(212,168,160,.25);border-radius:13px;padding:16px 18px;margin-top:14px}
+.dev-insight-lbl{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--rose-mid);margin-bottom:6px}
+.dev-insight p{font-size:14px;color:var(--text-mid);line-height:1.82;font-style:italic;font-family:'Cormorant Garamond',serif;margin:0}
+.dcard .dev-act{background:var(--gold-pale);border:1px solid rgba(200,169,110,.22);border-radius:13px;padding:16px 18px;margin-top:14px}
+.dev-act-lbl{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.dev-act p{font-size:13px;color:var(--text-mid);line-height:1.78;margin:0}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{border-radius:11px;padding:11px 5px;text-align:center;cursor:pointer;transition:all .18s;border:1.5px solid var(--warm-100);background:var(--cream)}
+.wd:hover,.wd.today{border-color:rgba(200,169,110,.5);background:var(--gold-pale)}
+.wd.today .wdn{color:var(--gold)}
+.wdl{font-size:9px;color:var(--text-soft);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.wdn{font-family:'Cormorant Garamond',serif;font-size:19px;color:var(--text)}
+
+/* ══ ACTIVIDADES ══ */
+.act-wrap{padding:26px 34px}
+.act-section-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--text);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid rgba(200,169,110,.2);display:flex;align-items:center;gap:10px}
+.act-section-title span{font-size:11px;font-weight:400;color:var(--text-soft);font-family:'Jost',sans-serif;letter-spacing:1px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.acard{background:white;border:1px solid rgba(200,169,110,.16);border-radius:22px;padding:26px;box-shadow:0 2px 16px var(--shadow)}
+.acard.rose{border-color:rgba(212,168,160,.3);background:linear-gradient(160deg,white,var(--rose-pale))}
+.acard.blue{border-color:rgba(200,215,232,.4);background:linear-gradient(160deg,white,rgba(200,215,232,.15))}
+.acard.gold{border-color:rgba(200,169,110,.25);background:linear-gradient(160deg,white,var(--gold-pale))}
+.ac-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
+.ac-t{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:500}
+.ac-ic{font-size:24px;opacity:.72}
+.ac-sub{font-size:12px;color:var(--text-soft);margin-bottom:18px;line-height:1.65;font-weight:300}
+.breath-scene{display:flex;flex-direction:column;align-items:center;margin:6px 0 20px}
+.b-rings{position:relative;width:140px;height:140px;margin-bottom:14px}
+.b-ro{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(200,169,110,.18);animation:rpulse 4s ease-in-out infinite}
+@keyframes rpulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.1);opacity:.15}}
+.b-rm{position:absolute;inset:13px;border-radius:50%;border:1px solid rgba(143,175,200,.28)}
+.b-c{position:absolute;inset:27px;border-radius:50%;background:linear-gradient(140deg,var(--blue-soft),var(--blue-mid));display:flex;align-items:center;justify-content:center;box-shadow:0 0 34px rgba(143,175,200,.42);transition:transform 4s cubic-bezier(.45,0,.55,1)}
+.b-c.exp{transform:scale(1.36)}.b-c.con{transform:scale(.7)}
+.b-em{font-size:20px}
+.b-word{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--text-mid);margin-bottom:3px;text-align:center}
+.b-prog{width:100%;max-width:140px;height:3px;background:var(--parchment);border-radius:3px;overflow:hidden;margin-top:6px}
+.b-bar{height:100%;background:var(--gold);border-radius:3px;width:0}
+.b-cy{font-size:11px;color:var(--text-soft);margin-top:5px;letter-spacing:1px}
+.grat-items{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.gi{display:flex;align-items:center;gap:9px;background:var(--ivory);border:1.5px solid var(--parchment);border-radius:12px;padding:9px 13px;transition:border-color .18s}
+.gi:focus-within{border-color:rgba(200,169,110,.48)}
+.gin{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold);min-width:17px;font-style:italic}
+.ginp{flex:1;border:none;background:transparent;font-family:'Jost',sans-serif;font-size:13px;color:var(--text);outline:none}
+.ginp::placeholder{color:var(--text-soft)}
+.emo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.eb{background:var(--cream);border:1.5px solid var(--warm-100);border-radius:13px;padding:10px 5px;cursor:pointer;font-family:'Jost',sans-serif;font-size:11px;font-weight:400;transition:all .18s;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-mid)}
+.eb .ei{font-size:20px}
+.eb:hover,.eb.sel{background:var(--gold-pale);border-color:rgba(200,169,110,.48);color:var(--gold)}
+.calm-msg{background:linear-gradient(135deg,rgba(200,215,232,.22),rgba(200,169,110,.09));border:1px solid rgba(200,169,110,.18);border-radius:12px;padding:15px 17px;font-size:14px;line-height:1.88;color:var(--text-mid);display:none;animation:fin .4s ease;font-family:'Cormorant Garamond',serif;font-style:italic}
+.calm-msg.show{display:block}
+.spbox{background:linear-gradient(135deg,var(--gold-pale),var(--cream));border:1px solid rgba(200,169,110,.22);border-radius:15px;padding:20px 22px;margin-bottom:14px;position:relative;overflow:hidden}
+.spbox::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:110px;line-height:1;color:rgba(200,169,110,.11);position:absolute;top:-8px;left:7px;pointer-events:none}
+.spt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:var(--text-mid);line-height:1.82;position:relative;z-index:1}
+.sta{width:100%;border:1.5px solid var(--parchment);border-radius:12px;padding:11px 15px;font-family:'Jost',sans-serif;font-size:13px;resize:none;height:86px;background:var(--ivory);color:var(--text);outline:none;margin-bottom:12px;transition:border-color .18s;line-height:1.6}
+.sta:focus{border-color:rgba(200,169,110,.48)}
+.fear-letter-area{width:100%;border:1.5px solid var(--parchment);border-radius:12px;padding:13px 15px;font-family:'Cormorant Garamond',serif;font-size:15px;resize:none;height:120px;background:var(--ivory);color:var(--text);outline:none;margin-bottom:12px;line-height:1.75;font-style:italic}
+.fear-letter-area:focus{border-color:rgba(212,168,160,.5)}
+.fear-letter-area::placeholder{color:var(--text-soft);font-style:normal;font-family:'Jost',sans-serif;font-size:13px}
+.senses-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sense-item{display:flex;gap:10px;align-items:flex-start}
+.sense-num{width:28px;height:28px;border-radius:50%;background:var(--gold-pale);border:1px solid rgba(200,169,110,.35);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);font-weight:600;flex-shrink:0;margin-top:2px}
+.sense-input{flex:1;border:1.5px solid var(--parchment);border-radius:10px;padding:8px 13px;font-family:'Jost',sans-serif;font-size:13px;background:var(--ivory);color:var(--text);outline:none;transition:border-color .18s}
+.sense-input:focus{border-color:rgba(200,169,110,.48)}
+.sense-input::placeholder{color:var(--text-soft)}
+.affirmation-box{background:linear-gradient(135deg,#1A2D42,#213650);border-radius:16px;padding:24px 22px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden;min-height:100px;display:flex;align-items:center;justify-content:center}
+.affirmation-box::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:160px;color:rgba(200,169,110,.06);position:absolute;top:-20px;right:-5px;pointer-events:none}
+.aff-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:var(--ivory);line-height:1.7;position:relative;z-index:1}
+.body-scan-steps{display:flex;flex-direction:column;gap:6px}
+.bss{display:flex;gap:10px;align-items:center;padding:9px 13px;background:var(--cream);border-radius:10px;cursor:pointer;transition:all .18s;border:1.5px solid transparent}
+.bss:hover{background:var(--gold-pale);border-color:rgba(200,169,110,.3)}
+.bss.done{background:rgba(200,215,232,.2);border-color:rgba(143,175,200,.35)}
+.bss-icon{font-size:18px;flex-shrink:0}
+.bss-text{font-size:13px;color:var(--text-mid);flex:1}
+.bss-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--warm-100);display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;transition:all .2s;flex-shrink:0}
+.bss.done .bss-check{background:var(--blue-mid);border-color:var(--blue-mid);color:white}
+.btn{border:none;border-radius:12px;padding:11px 20px;font-family:'Jost',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .22s;letter-spacing:.4px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#A8892E);color:white;box-shadow:0 4px 16px rgba(200,169,110,.32)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(200,169,110,.48)}
+.btn-out{background:transparent;border:1.5px solid rgba(200,169,110,.38);color:var(--gold)}
+.btn-out:hover{background:var(--gold-pale)}
+.btn-dk{background:linear-gradient(135deg,#1A2D42,#305870);color:white;box-shadow:0 4px 16px rgba(26,45,66,.22)}
+.btn-dk:hover{transform:translateY(-1px);box-shadow:0 7px 22px rgba(26,45,66,.35)}
+.btn-rose{background:linear-gradient(135deg,#C49088,#B07A72);color:white;box-shadow:0 4px 16px rgba(196,144,136,.28)}
+.btn-rose:hover{transform:translateY(-1px)}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:10px}
+
+/* ══ PROGRESO ══ */
+.prog-wrap{padding:26px 44px}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.sc{background:white;border:1px solid rgba(200,169,110,.16);border-radius:20px;padding:22px 18px;box-shadow:0 2px 14px var(--shadow);text-align:center;transition:transform .18s}
+.sc:hover{transform:translateY(-2px)}
+.sc-n{font-family:'Cormorant Garamond',serif;font-size:50px;font-weight:300;color:var(--gold);line-height:1}
+.sc-l{font-size:9px;color:var(--text-soft);margin-top:5px;letter-spacing:1.2px;text-transform:uppercase}
+.p2col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tlcard{background:white;border:1px solid rgba(200,169,110,.16);border-radius:20px;padding:24px 26px;box-shadow:0 2px 14px var(--shadow)}
+.sec-t{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:500;margin-bottom:14px;display:flex;align-items:center;gap:9px}
+.sec-t::after{content:'';flex:1;height:1px;background:rgba(200,169,110,.18)}
+.tle{display:flex;gap:13px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--cream)}
+.tle:last-child{border-bottom:none}
+.tld{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px}
+.tldt{font-size:10px;color:var(--text-soft);min-width:58px;letter-spacing:.5px;padding-top:1px}
+.tlt{font-size:13px;color:var(--text-mid);line-height:1.6}
+.gai{background:var(--cream);border-radius:13px;padding:13px 16px;margin-bottom:9px}
+.gai-d{font-size:10px;color:var(--text-soft);margin-bottom:7px;letter-spacing:.5px}
+.gai-i{font-size:13px;color:var(--text-mid);display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.gai-i::before{content:'✦';color:var(--gold);font-size:9px;flex-shrink:0}
+
+/* ══ NATHALI ══ */
+.nat-wrap{padding:0;min-height:calc(100vh - 59px);position:relative;overflow:hidden}
+.nat-bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 50% at 20% 20%,rgba(200,215,232,.26) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 50% at 80% 80%,rgba(200,169,110,.13) 0%,transparent 60%),
+  var(--ivory);z-index:0}
+.nat-cnt{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:50px 38px 80px}
+.decision-card{background:linear-gradient(145deg,#1A2D42,#213650,#2A3D50);border-radius:26px;padding:40px 44px;margin-bottom:44px;position:relative;overflow:hidden;box-shadow:0 16px 56px rgba(26,45,66,.35)}
+.decision-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 85% 20%,rgba(200,169,110,.2) 0%,transparent 60%),radial-gradient(ellipse 40% 50% at 10% 80%,rgba(212,168,160,.1) 0%,transparent 60%)}
+.dc-tag{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:rgba(200,169,110,.7);margin-bottom:12px;font-weight:500;position:relative;z-index:1}
+.dc-date{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,44px);font-weight:300;color:var(--ivory);line-height:1.2;margin-bottom:10px;position:relative;z-index:1}
+.dc-date strong{font-weight:400;font-style:italic;color:var(--gold-light)}
+.dc-desc{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;color:rgba(250,248,244,.72);line-height:1.85;margin-bottom:20px;position:relative;z-index:1;max-width:520px}
+.dc-verse{background:rgba(200,169,110,.12);border:1px solid rgba(200,169,110,.25);border-radius:13px;padding:14px 18px;position:relative;z-index:1}
+.dc-verse-t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(250,248,244,.82);line-height:1.75}
+.dc-verse-r{font-size:11px;color:rgba(200,169,110,.8);margin-top:4px;font-weight:600;letter-spacing:1px}
+.dc-counter{display:flex;align-items:center;gap:10px;margin-top:18px;position:relative;z-index:1}
+.dc-counter-num{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;color:var(--gold);line-height:1}
+.dc-counter-txt{font-size:12px;color:rgba(250,248,244,.5);line-height:1.5;font-weight:300}
+.dc-heart{font-size:18px;animation:heartbeat 2s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.n-orn{text-align:center;margin-bottom:34px}
+.n-cross{width:33px;height:33px;position:relative;display:inline-block;opacity:.68}
+.n-cross::before,.n-cross::after{content:'';position:absolute;background:linear-gradient(135deg,var(--gold),var(--gold-light));border-radius:2px}
+.n-cross::before{width:4px;height:33px;left:14px;top:0}
+.n-cross::after{width:33px;height:4px;top:10px;left:0}
+.n-pre{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;font-weight:500;text-align:center}
+.n-hl{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,5vw,50px);font-weight:300;line-height:1.2;text-align:center;margin-bottom:5px}
+.n-name{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,6.5vw,68px);font-weight:400;font-style:italic;color:var(--gold);text-align:center;margin-bottom:34px;text-shadow:0 2px 24px rgba(200,169,110,.2)}
+.n-div{display:flex;align-items:center;gap:13px;margin-bottom:34px}
+.n-dl{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,110,.38),transparent)}
+.n-ds{color:var(--gold);font-size:15px}
+.foto-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:38px;gap:9px}
+.foto-circle{width:185px;height:185px;border-radius:50%;overflow:hidden;border:3px solid rgba(200,169,110,.38);cursor:pointer;position:relative;box-shadow:0 0 0 6px rgba(200,169,110,.08),0 10px 44px rgba(42,36,32,.13);transition:transform .32s,box-shadow .32s}
+.foto-circle:hover{transform:scale(1.04);box-shadow:0 0 0 9px rgba(200,169,110,.13),0 18px 54px rgba(42,36,32,.17)}
+.foto-ph{width:100%;height:100%;background:var(--gold-pale);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.foto-phi{font-size:34px;opacity:.52}
+.foto-pht{font-family:'Cormorant Garamond',serif;font-size:13px;font-style:italic;color:var(--gold);opacity:.78;text-align:center;line-height:1.5;padding:0 18px}
+#foto-img{width:100%;height:100%;object-fit:cover;display:none}
+#foto-inp{display:none}
+.foto-h{font-size:11px;color:var(--text-soft);letter-spacing:1px}
+.n-letter{background:white;border:1px solid rgba(200,169,110,.16);border-radius:28px;padding:48px 52px;box-shadow:0 10px 48px rgba(42,36,32,.07);position:relative;overflow:hidden}
+.n-letter::before{content:'"';font-family:'Cormorant Garamond',serif;font-size:260px;line-height:1;color:rgba(200,169,110,.05);position:absolute;top:-28px;right:16px;pointer-events:none}
+.n-letter p{font-family:'Cormorant Garamond',serif;font-size:18px;line-height:2.05;color:var(--text-mid);margin-bottom:20px;font-weight:400;position:relative;z-index:1}
+.n-letter p.op{font-size:22px;color:var(--text);font-weight:500}
+.n-letter p.hl{color:var(--text);border-left:3px solid var(--gold);padding-left:21px}
+.n-letter p.hl-rose{color:var(--text);border-left:3px solid var(--rose);padding-left:21px}
+.n-letter p.cl{font-size:16px;color:var(--text-soft);margin-top:22px}
+.nv{background:linear-gradient(135deg,rgba(200,215,232,.2),rgba(200,169,110,.08));border:1px solid rgba(200,169,110,.2);border-radius:14px;padding:18px 22px;margin:6px 0 20px}
+.nv p{font-style:italic;color:var(--blue-deep);font-size:17px;margin:0 0 5px;border:none;padding:0}
+.nv span{font-size:12px;color:var(--gold);font-style:normal;font-family:'Jost',sans-serif;font-weight:600;letter-spacing:1px}
+.n-sig{font-family:'Cormorant Garamond',serif;font-size:27px;font-style:italic;color:var(--gold);text-align:right;margin-top:30px;padding-top:22px;border-top:1px solid rgba(200,169,110,.18)}
+.n-timeline{margin:32px 0;position:relative;padding-left:24px}
+.n-timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,var(--gold),rgba(200,169,110,.2))}
+.ntl-item{position:relative;margin-bottom:18px;padding-left:18px}
+.ntl-dot{position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(200,169,110,.15)}
+.ntl-date{font-size:10px;color:var(--gold);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.ntl-text{font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--text-mid);line-height:1.7}
+.sparkle{position:absolute;border-radius:50%;background:var(--gold);pointer-events:none;animation:spf 7s ease-in-out infinite;opacity:0}
+@keyframes spf{0%{opacity:0;transform:translateY(0) scale(0)}20%{opacity:.6;transform:translateY(-20px) scale(1)}80%{opacity:.22;transform:translateY(-88px) scale(.5)}100%{opacity:0;transform:translateY(-125px) scale(0)}}
+.toast{position:fixed;bottom:28px;right:28px;background:linear-gradient(135deg,#1A2D42,#305870);color:var(--ivory);padding:12px 22px;border-radius:30px;font-size:13px;box-shadow:0 8px 30px rgba(26,45,66,.32);opacity:0;transform:translateY(12px);pointer-events:none;transition:all .38s;z-index:500}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:900px){.act-grid{grid-template-columns:1fr}}
+@media(max-width:860px){:root{--nav-w:62px}.p2col{grid-template-columns:1fr}.stats-strip{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+  :root{--nav-w:0px}
+  .sidebar{width:100%;height:60px;flex-direction:row;top:auto;bottom:0;left:0;right:0;border-right:none;border-top:1px solid rgba(200,169,110,.14);padding:5px 3px}
+  .sb-logo{display:none}.nav-items{flex-direction:row;padding:0}.ni .lb{display:none}
+  .main{margin-left:0;padding-bottom:60px}
+  .topbar,.home-hero,.vod,.h-stats,.h-grid,.devot-wrap,.act-wrap,.prog-wrap{padding-left:16px;padding-right:16px}
+  .chat-layout{flex-direction:column;height:auto;padding:13px 14px}.chat-sb{width:100%}
+  .nat-cnt{padding:26px 16px 58px}.n-letter{padding:24px 20px}.n-letter p{font-size:16px}
+  .decision-card{padding:28px 24px}
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="sp-cross"></div>
+  <div class="sp-t">LUMINA</div>
+  <div class="sp-s">Luz para el alma</div>
+  <div class="sp-v">"Todo lo puedo en Cristo<br>que me fortalece."<br><small style="font-size:11px;opacity:.62;font-style:normal;letter-spacing:2.5px">— Filipenses 4:13</small></div>
+  <button class="sp-btn" onclick="enterApp()">Entra a tu espacio</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sb-logo">✦</div>
+    <div class="nav-items">
+      <button class="ni active" id="nav-home"    onclick="showPage('home')">    <span class="ic">🏛</span><span class="lb">Inicio</span></button>
+      <button class="ni"        id="nav-chat"    onclick="showPage('chat')">    <span class="ic">💬</span><span class="lb">Chat</span></button>
+      <button class="ni"        id="nav-devot"   onclick="showPage('devot')">   <span class="ic">✝</span> <span class="lb">Devoc.</span></button>
+      <button class="ni"        id="nav-act"     onclick="showPage('act')">     <span class="ic">🌿</span><span class="lb">Calma</span></button>
+      <button class="ni"        id="nav-prog"    onclick="showPage('prog')">    <span class="ic">📖</span><span class="lb">Diario</span></button>
+      <button class="ni"        id="nav-nathali" onclick="showPage('nathali')"> <span class="ic">✨</span><span class="lb">Nathali</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- INICIO -->
+    <div id="page-home" class="page active">
+      <div class="topbar">
+        <div class="tb-title">Bienvenida de nuevo</div>
+        <div class="tb-right"><div class="tb-date" id="tb-date"></div></div>
+      </div>
+      <div class="home-hero">
+        <div class="h-pill">✦ La paz esté contigo</div>
+        <div class="h-hl">¿Cómo está<br>tu corazón hoy?</div>
+        <div class="h-verse" id="h-verse">Cargando...</div>
+      </div>
+      <div class="vod"><div class="vod-tag">✦ Versículo de hoy</div><div class="vod-t" id="vod-t">Cargando...</div><div class="vod-r" id="vod-r"></div></div>
+      <div class="h-stats">
+        <div class="hs"><div class="hs-n" id="hs-c">0</div><div class="hs-l">Chats</div></div>
+        <div class="hs"><div class="hs-n" id="hs-g">0</div><div class="hs-l">Gratitudes</div></div>
+        <div class="hs"><div class="hs-n" id="hs-b">0</div><div class="hs-l">Ciclos</div></div>
+        <div class="hs"><div class="hs-n" id="hs-n">0</div><div class="hs-l">Notas</div></div>
+      </div>
+      <div class="h-grid">
+        <div class="hcard" onclick="showPage('chat')"><div class="hc-ic">💬</div><div class="hc-t">Habla con Lumina</div><div class="hc-d">Tu psicóloga virtual — empática, sabia y siempre disponible.</div></div>
+        <div class="hcard" onclick="showPage('devot')"><div class="hc-ic">🕊</div><div class="hc-t">Devocional Diario</div><div class="hc-d">Escritura, reflexión terapéutica y oración para cada día.</div></div>
+        <div class="hcard" onclick="showPage('act')"><div class="hc-ic">🌿</div><div class="hc-t">Actividades de Calma</div><div class="hc-d">8 herramientas para cuidar tu salud emocional.</div></div>
+        <div class="hcard" onclick="showPage('nathali')"><div class="hc-ic">✨</div><div class="hc-t">Para Nathali</div><div class="hc-d">El día que todo cambió — guardado para siempre.</div></div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div id="page-chat" class="page">
+      <div class="topbar"><div class="tb-title">Lumina — Psicóloga Virtual</div><div class="tb-right"><div class="tb-badge">Psicología · Fe · Bienestar</div></div></div>
+      <div class="chat-layout">
+        <div class="chat-main">
+          <div class="msgs" id="msgs">
+            <div class="mrow"><div class="mav">✦</div><div class="mc">
+              <div class="mb">
+                <div class="ai-tag">✦ Lumina está aquí</div>
+                <p style="margin:0 0 11px;font-size:14px;line-height:1.82">Hola, alma hermosa. Soy <strong>Lumina</strong> — un espacio donde la psicología clínica se encuentra con la fe cristiana.<br><br>Puedo acompañarte con ansiedad, tristeza, agotamiento, dudas o simplemente cuando necesitas ser escuchada. No tienes que estar "bien" para hablar aquí. ¿Qué hay en tu corazón hoy?</p>
+                <div class="vbox"><div class="vbt">"Vengan a mí todos ustedes que están cansados y agobiados, y yo les daré descanso."</div><div class="vbr">— Mateo 11:28</div></div>
+              </div>
+              <div class="mtime">Ahora mismo</div>
+            </div></div>
+          </div>
+          <div id="typing" style="display:none" class="typing-row">
+            <div class="mav" style="font-size:12px">✦</div>
+            <div class="tbub"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+          </div>
+          <div class="cinput-bar">
+            <textarea class="cta" id="cinp" placeholder="¿Qué hay en tu corazón hoy?" rows="1" onkeydown="handleKey(event)" oninput="autoGrow(this)"></textarea>
+            <button class="csend" id="sbtn" onclick="sendChat()">↑</button>
+          </div>
+        </div>
+        <div class="chat-sb">
+          <div class="cs-card"><div class="cs-t">¿Cómo te sientes?</div>
+            <div class="mchips">
+              <div class="chip" onclick="qm(this,'Me siento muy ansiosa, con pensamientos que no puedo detener')">Ansiosa 😰</div>
+              <div class="chip" onclick="qm(this,'Estoy triste y no encuentro bien las palabras para explicarlo')">Triste 😔</div>
+              <div class="chip" onclick="qm(this,'Me siento completamente agobiada, hay demasiadas cosas al mismo tiempo')">Agobiada 😓</div>
+              <div class="chip" onclick="qm(this,'Me siento perdida, sin dirección clara de hacia dónde voy')">Perdida 🌫</div>
+              <div class="chip" onclick="qm(this,'Me siento esperanzada pero también con miedos sobre el futuro')">Esperanzada 🌤</div>
+              <div class="chip" onclick="qm(this,'Estoy agradecida hoy y quiero compartirlo')">Agradecida 🙏</div>
+              <div class="chip" onclick="qm(this,'Hoy me siento en paz y quiero explorar esa sensación')">En paz ✨</div>
+              <div class="chip" onclick="qm(this,'Estoy exhausta y sin energía para nada')">Cansada 😴</div>
+              <div class="chip" onclick="qm(this,'Estoy dudando de mí misma y de mis capacidades como futura psicóloga')">Insegura 🌧</div>
+              <div class="chip" onclick="qm(this,'Necesito motivación para seguir con mis estudios de psicología')">Motivación ⚡</div>
+            </div>
+          </div>
+          <div class="cs-card">
+            <div class="cs-t">Lo que puedo hacer</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div style="display:flex;gap:9px;align-items:flex-start"><span style="font-size:15px">🧠</span><span style="font-size:12px;color:var(--text-mid);line-height:1.6">TCC, ACT, mindfulness y regulación emocional.</span></div>
+              <div style="display:flex;gap:9px;align-items:flex-start"><span style="font-size:15px">🙏</span><span style="font-size:12px;color:var(--text-mid);line-height:1.6">Versículos y oración para tu situación específica.</span></div>
+              <div style="display:flex;gap:9px;align-items:flex-start"><span style="font-size:15px">📚</span><span style="font-size:12px;color:var(--text-mid);line-height:1.6">Apoyo para tu camino como futura psicóloga.</span></div>
+              <div style="display:flex;gap:9px;align-items:flex-start"><span style="font-size:15px">💙</span><span style="font-size:12px;color:var(--text-mid);line-height:1.6">Escucha sin juicio, siempre.</span></div>
+            </div>
+          </div>
+          <div class="cs-card" style="background:linear-gradient(135deg,var(--gold-pale),var(--cream))">
+            <div class="cs-t">Recuerda</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;line-height:1.88;color:var(--text-mid)">"Porque yo sé los planes que tengo para vosotros — planes de bienestar y no de calamidad."</div>
+            <div style="font-size:11px;color:var(--gold);margin-top:7px;font-weight:600;letter-spacing:1px">— Jeremías 29:11</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEVOCIONAL -->
+    <div id="page-devot" class="page">
+      <div class="topbar"><div class="tb-title">Devocional Diario</div><div class="tb-right"><div class="tb-date" id="devot-date"></div></div></div>
+      <div class="devot-wrap">
+        <div class="devot-hero" id="devot-hero-bg">
+          <div class="devot-tag">✦ Escritura de hoy</div>
+          <div class="dev-theme" id="dev-theme-tag">Cargando tema...</div>
+          <div class="dvm" id="dv-t">Cargando...</div>
+          <div class="dvr" id="dv-r"></div>
+          <div class="dev-verse-box">
+            <div class="dev-verse-t" id="dev-verse-secondary"></div>
+            <div class="dev-verse-r" id="dev-verse-secondary-r"></div>
+          </div>
+          <div class="dev-psych">
+            <div class="dev-psych-lbl">🧠 Conexión psicológica</div>
+            <p id="dev-psych-connection"></p>
+          </div>
+        </div>
+        <div class="dtabs">
+          <button class="dtab active" onclick="dTab(this,'ref')">📖 Reflexión</button>
+          <button class="dtab" onclick="dTab(this,'tera')">🧠 Terapéutico</button>
+          <button class="dtab" onclick="dTab(this,'ora')">🙏 Oración</button>
+          <button class="dtab" onclick="dTab(this,'sem')">📅 Semana</button>
+        </div>
+        <div id="dp-ref" class="dpanel active">
+          <div class="dcard">
+            <div class="dsect">Reflexión de hoy</div>
+            <p id="dv-ref"></p>
+            <div class="dev-insight"><div class="dev-insight-lbl">💙 Para tu corazón</div><p id="dev-heart-msg"></p></div>
+          </div>
+        </div>
+        <div id="dp-tera" class="dpanel">
+          <div class="dcard">
+            <div class="dsect">Perspectiva terapéutica</div>
+            <p id="dev-tera-text"></p>
+            <div class="dev-act"><div class="dev-act-lbl">✦ Ejercicio del día</div><p id="dev-act-text"></p></div>
+          </div>
+        </div>
+        <div id="dp-ora" class="dpanel">
+          <div class="dcard"><div class="dsect" style="color:var(--gold)">✦ Oración</div><p class="pt" id="dv-ora"></p></div>
+        </div>
+        <div id="dp-sem" class="dpanel">
+          <div class="dcard">
+            <div class="dsect">Semana devocional</div>
+            <div class="week-grid" id="wk-grid"></div>
+            <div id="wk-det" style="margin-top:18px;display:none">
+              <div style="background:var(--cream);border-radius:13px;padding:18px 20px">
+                <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:8px" id="wk-theme"></div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--text-mid);line-height:1.82" id="wk-txt"></div>
+                <div style="font-size:12px;color:var(--gold);margin-top:7px;font-weight:600" id="wk-ref"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVIDADES -->
+    <div id="page-act" class="page">
+      <div class="topbar"><div class="tb-title">Actividades de Calma</div><div class="tb-right"><div class="tb-badge">8 herramientas · Bienestar</div></div></div>
+      <div class="act-wrap">
+        <div class="act-section-title">🌬 Cuerpo <span>Técnicas somáticas</span></div>
+        <div class="act-grid">
+          <div class="acard blue">
+            <div class="ac-hd"><div class="ac-t">Respiración Guiada</div><div class="ac-ic">🌬</div></div>
+            <div class="ac-sub">4-4-6: activa tu sistema nervioso parasimpático en minutos.</div>
+            <div class="breath-scene">
+              <div class="b-rings"><div class="b-ro"></div><div class="b-rm"></div><div class="b-c" id="bc"><span class="b-em" id="bem">✦</span></div></div>
+              <div class="b-word" id="bw">Presiona iniciar</div>
+              <div class="b-prog"><div class="b-bar" id="bbar"></div></div>
+              <div class="b-cy" id="bcy">Ciclos completados: 0</div>
+            </div>
+            <div style="display:flex;gap:9px">
+              <button class="btn btn-dk" id="bbtn" onclick="toggleBreath()" style="flex:1">Iniciar</button>
+              <button class="btn btn-out btn-sm" onclick="resetBreath()">↺</button>
+            </div>
+          </div>
+          <div class="acard blue">
+            <div class="ac-hd"><div class="ac-t">Body Scan</div><div class="ac-ic">🧘</div></div>
+            <div class="ac-sub">Recorre tu cuerpo con atención plena. Toca cada zona al completarla.</div>
+            <div class="body-scan-steps" id="body-scan">
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">👣</span><span class="bss-text">Pies y tobillos — siente el contacto con el suelo</span><div class="bss-check">✓</div></div>
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">🦵</span><span class="bss-text">Piernas y rodillas — suelta toda tensión</span><div class="bss-check">✓</div></div>
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">🫁</span><span class="bss-text">Abdomen — ¿qué emociones guardas aquí?</span><div class="bss-check">✓</div></div>
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">💙</span><span class="bss-text">Pecho y corazón — respira hacia él</span><div class="bss-check">✓</div></div>
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">🤲</span><span class="bss-text">Manos, brazos y hombros — suelta el peso</span><div class="bss-check">✓</div></div>
+              <div class="bss" onclick="toggleBSS(this)"><span class="bss-icon">😌</span><span class="bss-text">Cuello, cara y cabeza — relaja mandíbula</span><div class="bss-check">✓</div></div>
+            </div>
+            <button class="btn btn-out" onclick="resetBodyScan()" style="width:100%;margin-top:12px">Reiniciar ↺</button>
+          </div>
+        </div>
+
+        <div class="act-section-title">🧠 Mente <span>Técnicas cognitivas</span></div>
+        <div class="act-grid">
+          <div class="acard">
+            <div class="ac-hd"><div class="ac-t">Anclaje 5-4-3-2-1</div><div class="ac-ic">🌍</div></div>
+            <div class="ac-sub">Regresa al presente nombrando lo que perciben tus sentidos ahora mismo.</div>
+            <div class="senses-grid">
+              <div class="sense-item"><div class="sense-num">5</div><input class="sense-input" placeholder="5 cosas que puedes ver..."></div>
+              <div class="sense-item"><div class="sense-num">4</div><input class="sense-input" placeholder="4 cosas que puedes tocar..."></div>
+              <div class="sense-item"><div class="sense-num">3</div><input class="sense-input" placeholder="3 sonidos que escuchas..."></div>
+              <div class="sense-item"><div class="sense-num">2</div><input class="sense-input" placeholder="2 cosas que puedes oler..."></div>
+              <div class="sense-item"><div class="sense-num">1</div><input class="sense-input" placeholder="1 sabor que percibes..."></div>
+            </div>
+            <button class="btn btn-gold" onclick="saveSenses()" style="width:100%">Guardar momento ✦</button>
+          </div>
+          <div class="acard rose">
+            <div class="ac-hd"><div class="ac-t">Carta al Miedo</div><div class="ac-ic">✉️</div></div>
+            <div class="ac-sub">Escríbele directamente a tu miedo. Nómbralo, reconócelo, y luego suéltalo.</div>
+            <div style="margin-bottom:10px;font-size:12px;color:var(--text-soft)">Empieza con: <em style="color:var(--rose-mid)">"Querido miedo a..."</em></div>
+            <textarea class="fear-letter-area" id="fear-letter" placeholder="Querido miedo a... Hoy quiero decirte que..."></textarea>
+            <div style="display:flex;gap:9px">
+              <button class="btn btn-rose" onclick="saveFearLetter()" style="flex:1">Soltar y guardar</button>
+              <button class="btn btn-out btn-sm" onclick="document.getElementById('fear-letter').value=''">Borrar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="act-section-title">✨ Alma <span>Reflexión & gratitud</span></div>
+        <div class="act-grid">
+          <div class="acard gold">
+            <div class="ac-hd"><div class="ac-t">Diario de Gratitud</div><div class="ac-ic">✨</div></div>
+            <div class="ac-sub">Nombra tres regalos que Dios puso en tu día, por pequeños que sean.</div>
+            <div class="grat-items">
+              <div class="gi"><span class="gin">1.</span><input class="ginp" id="g1" placeholder="Estoy agradecida por..."></div>
+              <div class="gi"><span class="gin">2.</span><input class="ginp" id="g2" placeholder="Estoy agradecida por..."></div>
+              <div class="gi"><span class="gin">3.</span><input class="ginp" id="g3" placeholder="Estoy agradecida por..."></div>
+            </div>
+            <button class="btn btn-gold" onclick="saveGrat()" style="width:100%">Ofrecer esta gratitud ✦</button>
+          </div>
+          <div class="acard gold">
+            <div class="ac-hd"><div class="ac-t">Pregunta del Alma</div><div class="ac-ic">🌸</div></div>
+            <div class="ac-sub">Una pregunta para contemplar y escribir hoy.</div>
+            <div class="spbox"><div class="spt" id="sprom">Cargando...</div></div>
+            <textarea class="sta" id="sans" placeholder="Escribe libremente..."></textarea>
+            <div style="display:flex;gap:9px">
+              <button class="btn btn-out" onclick="newPrompt()" style="flex:1">Nueva ↻</button>
+              <button class="btn btn-gold" onclick="saveSoul()" style="flex:1">Guardar ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="act-section-title">💙 Emociones <span>Chequeo & afirmaciones</span></div>
+        <div class="act-grid">
+          <div class="acard">
+            <div class="ac-hd"><div class="ac-t">Chequeo Emocional</div><div class="ac-ic">💙</div></div>
+            <div class="ac-sub">¿Cómo estás, de verdad? Aquí no hay respuesta incorrecta.</div>
+            <div class="emo-grid">
+              <button class="eb" onclick="emo(this,'Feliz','Tu alegría es un regalo. Deja que irradie. "El corazón alegre es buena medicina." — Prov. 17:22')"><span class="ei">😊</span>Feliz</button>
+              <button class="eb" onclick="emo(this,'Ansiosa','La ansiedad es tu sistema nervioso buscando seguridad. Respira lento. Echa tu carga sobre Él — Él cuida de ti. (1 Ped. 5:7)')"><span class="ei">😰</span>Ansiosa</button>
+              <button class="eb" onclick="emo(this,'Triste','La tristeza no es debilidad. Hasta Jesús lloró. Permítete sentir, y luego déjalo sostenerte.')"><span class="ei">😔</span>Triste</button>
+              <button class="eb" onclick="emo(this,'Agobiada','Cuando todo parece demasiado, haz una sola cosa pequeña. Dios no te pide que cargues todo sola.')"><span class="ei">😓</span>Agobiada</button>
+              <button class="eb" onclick="emo(this,'En paz','Esta paz es una bendición. Respírala, guárdala y compártela con alguien hoy.')"><span class="ei">🕊</span>En paz</button>
+              <button class="eb" onclick="emo(this,'Cansada','El descanso no es pereza — es sagrado. Jesús descansó. Tu cuerpo está pidiendo algo santo.')"><span class="ei">😴</span>Cansada</button>
+              <button class="eb" onclick="emo(this,'Esperanzada','La esperanza no es ingenua — es valiente. Mantén esa luz viva.')"><span class="ei">🌤</span>Esperanzada</button>
+              <button class="eb" onclick="emo(this,'Perdida','Sentirse perdida es el comienzo de ser encontrada. Aquiétate — Él sabe dónde estás.')"><span class="ei">🌫</span>Perdida</button>
+            </div>
+            <div class="calm-msg" id="cmsg"></div>
+          </div>
+          <div class="acard">
+            <div class="ac-hd"><div class="ac-t">Afirmaciones</div><div class="ac-ic">🌟</div></div>
+            <div class="ac-sub">Palabras de verdad para recordar quién eres. Toca para cambiar.</div>
+            <div class="affirmation-box" id="aff-box" onclick="nextAffirmation()" style="cursor:pointer">
+              <div class="aff-text" id="aff-text">Cargando...</div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:var(--text-soft);margin-bottom:14px;letter-spacing:.5px">Toca la tarjeta para ver la siguiente ✦</div>
+            <button class="btn btn-gold" onclick="saveAffirmation()" style="width:100%">Guardar esta afirmación ✦</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIARIO -->
+    <div id="page-prog" class="page">
+      <div class="topbar"><div class="tb-title">Mi Camino</div><div class="tb-right"><div class="tb-badge">Progreso · Memoria</div></div></div>
+      <div class="prog-wrap">
+        <div class="stats-strip">
+          <div class="sc"><div class="sc-n" id="st-c">0</div><div class="sc-l">Mensajes</div></div>
+          <div class="sc"><div class="sc-n" id="st-g">0</div><div class="sc-l">Gratitudes</div></div>
+          <div class="sc"><div class="sc-n" id="st-b">0</div><div class="sc-l">Ciclos</div></div>
+          <div class="sc"><div class="sc-n" id="st-n">0</div><div class="sc-l">Notas</div></div>
+        </div>
+        <div class="p2col">
+          <div class="tlcard"><div class="sec-t">Entradas recientes</div><div id="tl-list"><div style="text-align:center;padding:20px;color:var(--text-soft);font-size:14px;font-family:'Cormorant Garamond',serif;font-style:italic">Tu camino aparecerá aquí.</div></div></div>
+          <div class="tlcard"><div class="sec-t">Gratitudes guardadas</div><div id="ga-list"><div style="text-align:center;padding:20px;color:var(--text-soft);font-size:14px;font-family:'Cormorant Garamond',serif;font-style:italic">Tus gratitudes aparecerán aquí.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NATHALI -->
+    <div id="page-nathali" class="page">
+      <div class="topbar"><div class="tb-title">Para Nathali</div><div class="tb-right"><div class="tb-badge">Hecho con amor ✦</div></div></div>
+      <div class="nat-wrap">
+        <div class="nat-bg"></div>
+        <div class="nat-cnt">
+          <div class="decision-card">
+            <div class="dc-tag">✦ Guardado para siempre</div>
+            <div class="dc-date">El día que dijiste<br><strong id="dc-date-text">sí a tu llamado</strong></div>
+            <div class="dc-desc">Hoy decidiste convertirte en psicóloga clínica. No fue un accidente, ni suerte. Fue valentía. Fue escuchar algo dentro de ti que ya sabía a dónde ibas.</div>
+            <div class="dc-verse">
+              <div class="dc-verse-t">"Porque yo sé los planes que tengo para vosotros — planes de bienestar y no de calamidad, para daros un futuro y una esperanza."</div>
+              <div class="dc-verse-r">— Jeremías 29:11</div>
+            </div>
+            <div class="dc-counter">
+              <div class="dc-heart">💛</div>
+              <div class="dc-counter-num" id="dc-days">1</div>
+              <div class="dc-counter-txt">días desde que<br>todo cambió</div>
+            </div>
+          </div>
+
+          <div class="n-timeline" style="margin-bottom:44px">
+            <div class="ntl-item"><div class="ntl-dot" style="background:var(--gold)"></div><div class="ntl-date" id="ntl-date-1">Hoy</div><div class="ntl-text">Decidió convertirse en psicóloga clínica ✦ El día que todo cambió.</div></div>
+            <div class="ntl-item"><div class="ntl-dot" style="background:var(--blue-mid)"></div><div class="ntl-date">Pronto</div><div class="ntl-text">Primer día de clases en su nueva carrera. El camino comienza.</div></div>
+            <div class="ntl-item"><div class="ntl-dot" style="background:var(--rose)"></div><div class="ntl-date">Un día</div><div class="ntl-text">Primera consulta. Primera persona que escucha de verdad. Primera vida que toca.</div></div>
+          </div>
+
+          <div class="n-orn"><div class="n-cross"></div></div>
+          <div class="n-pre">Un regalo hecho para ti</div>
+          <div class="n-hl">Esto es para ti,</div>
+          <div class="n-name">Nathali</div>
+
+          <div class="foto-wrap">
+            <div class="foto-circle" onclick="document.getElementById('foto-inp').click()">
+              <div class="foto-ph" id="foto-ph"><span class="foto-phi">🌸</span><span class="foto-pht">Tu foto aquí,<br>Nathali</span></div>
+              <img id="foto-img" src="foto-nathali.jpg" alt="Nathali" onload="fotoOk()" onerror="this.style.display='none'">
+            </div>
+            <div class="foto-h" id="foto-h">Toca el círculo para agregar tu foto ✦</div>
+          </div>
+          <input type="file" id="foto-inp" accept="image/*" onchange="loadFoto(event)">
+
+          <div class="n-div"><div class="n-dl"></div><div class="n-ds">✦</div><div class="n-dl"></div></div>
+
+          <div class="n-letter">
+            <p class="op">Querida Nathali,</p>
+            <p>Hoy tomaste una de las decisiones más valientes de tu vida. Dijiste que sí a algo que ya vivía dentro de ti — ese impulso de entender, de escuchar, de acompañar. Hoy dijiste sí a la psicología clínica. Y yo quiero que sepas que ese "sí" fue visto, celebrado, y guardado para siempre.</p>
+            <p class="hl">No sé si lo sabes, pero el mundo necesitaba que tomaras esa decisión. Necesitaba que alguien con tu corazón, tu fe, y tu capacidad de amar sin condiciones eligiera ser el tipo de profesional que de verdad escucha. Y hoy, ese alguien eres tú.</p>
+            <p>El camino que empieza hoy no es fácil — y eso está bien. La psicología clínica te va a desafiar de formas que todavía no imaginas. Te va a pedir que mires de frente el sufrimiento humano, que sostengas el dolor de otros sin quebrarte, que aprendas tanto de los libros como de las personas. Y habrá días en que te preguntes si puedes con todo eso.</p>
+            <div class="nv"><p>"Todo lo puedo en Cristo que me fortalece."</p><span>— Filipenses 4:13</span></div>
+            <p class="hl">En esos días, recuerda este momento. Recuerda el día en que decidiste. Recuerda que la misma fuerza que te trajo hasta aquí es la misma que te va a llevar más lejos de lo que puedes imaginar ahora mismo.</p>
+            <p>Tu empatía — esa forma tuya de sentir lo que sienten los demás — no es un defecto que tengas que controlar. Es tu herramienta más poderosa. Los mejores psicólogos no son los que saben más teorías. Son los que saben estar presentes. Y tú, Nathali, ya sabes hacer eso.</p>
+            <div class="nv"><p>"El Señor mismo marchará al frente de ti y estará contigo; nunca te dejará ni te abandonará."</p><span>— Deuteronomio 31:8</span></div>
+            <p class="hl-rose">Habrá momentos en que el estudio se sienta imposible. Teorías complejas, materias difíciles, noches largas. Pero debajo de todo eso hay algo que ningún libro puede enseñar: la vocación. Y tú ya la tienes. Eso vale más que cualquier calificación.</p>
+            <p>Un día — quizás más pronto de lo que crees — alguien va a sentarse frente a ti cargando algo que no sabe cómo cargar solo. Y en ese momento, todo lo que viviste, todo lo que estudiaste, todo lo que lloraste y oraste va a tomar su lugar.</p>
+            <div class="nv"><p>"Se viste de fuerza y dignidad, y afronta el mañana con alegría."</p><span>— Proverbios 31:25</span></div>
+            <p>Así que hoy, en el día que decidiste, quiero decirte esto con toda claridad: <em>eres capaz</em>. No porque sea fácil. No porque no vayas a dudar. Sino porque tienes lo que más importa — un corazón dispuesto a servir, una fe que sostiene, y un llamado que ya fue puesto en ti antes de que supieras su nombre.</p>
+            <p class="cl">Este regalo fue hecho con intención, con amor, y con la certeza de que lo que comienza hoy es solo el inicio de algo extraordinario.</p>
+            <div class="n-sig">Con todo el amor del mundo ✦</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   MOTOR INTELIGENTE DE PSICOLOGÍA OFFLINE
+   Detección de patrones + respuestas clínicas
+═══════════════════════════════════════ */
+const PSYCH = {
+  patterns: [
+    { id:'ansiedad', keys:['ansiosa','ansiedad','ansios','nerviosa','nervios','preocupada','preocupac','angustia','taquicardia','acelerado','no puedo parar','pánico','miedo al futuro','miedo de'],
+      r(){return{emocion:'Ansiedad y preocupación',
+        empatia:'Lo que sientes tiene nombre y tiene sentido. La ansiedad es tu sistema nervioso activando una alarma — aunque a veces suena sin que haya un peligro real. No estás exagerando. Estás siendo humana.',
+        orientacion:'Prueba esto ahora: inhala por la nariz 4 segundos, sostén 7 segundos, exhala lentamente 8 segundos. Repite 3-4 veces. Esta técnica activa el nervio vago y reduce el cortisol. Luego identifica el pensamiento específico que más ansiedad genera — nombrarlo le quita parte de su poder.',
+        versiculo:'"No se preocupen por nada; en cambio, oren por todo. Así experimentarán la paz de Dios, que supera todo lo que podemos entender."',referencia:'Filipenses 4:6-7'}}},
+    { id:'tristeza', keys:['triste','tristeza','llorando','lloré','quiero llorar','deprimida','depresión','sin ganas','vacía','melancolía','no me importa','todo está mal','me siento sola','soledad'],
+      r(){return{emocion:'Tristeza y peso emocional',
+        empatia:'La tristeza que describes es real y merece ser sentida, no suprimida ni justificada. Hasta Jesús lloró — y ese gesto no fue debilidad sino humanidad profunda. No tienes que estar bien para ser valiosa.',
+        orientacion:'Permítete sentir la tristeza conscientemente por un tiempo definido — 10-15 minutos. Luego realiza un pequeño acto de cuidado hacia ti misma. No para escapar la tristeza, sino para honrar que también mereces ternura. La tristeza procesada sana; la suprimida lastima.',
+        versiculo:'"El Señor está cerca de los quebrantados de corazón, y salva a los de espíritu aplastado."',referencia:'Salmo 34:18'}}},
+    { id:'agobio', keys:['agobiada','agobio','abrumada','demasiado','no puedo más','muchas cosas','sobrecargada','mucho trabajo','mucho estudio','sin tiempo','estrés','estresada'],
+      r(){return{emocion:'Sobrecarga y agotamiento',
+        empatia:'Cuando todo llega al mismo tiempo, el cerebro entra en modo de sobrecarga — y esa sensación de "no puedo con todo" es una señal real de que necesitas reorganizar, no evidencia de fracaso. Lo que sientes es válido y tiene causa lógica.',
+        orientacion:'Divide en papel: urgente-importante, importante-no urgente, urgente-no importante, ni urgente ni importante. Coloca cada tarea donde corresponde. Luego haz SOLO la primera tarea urgente-importante. Completarla activa el circuito de recompensa del cerebro.',
+        versiculo:'"Vengan a mí todos ustedes que están cansados y agobiados, y yo les daré descanso."',referencia:'Mateo 11:28-29'}}},
+    { id:'inseguridad', keys:['insegura','no soy suficiente','no puedo','dudando de mí','me comparo','no sirvo','fracasé','fracaso','no soy buena','tonta','incapaz','no confío'],
+      r(){return{emocion:'Duda e inseguridad',
+        empatia:'La voz que dice "no eres suficiente" miente — pero lo hace de forma muy convincente. Que exista no significa que tenga razón. La mayoría de personas que logran cosas extraordinarias también la escuchan; la diferencia es que aprenden a no creerle automáticamente.',
+        orientacion:'Cuando aparezca "no soy suficiente", practíca nombrarlo en tercera persona: "tengo el pensamiento de que no soy suficiente" — no "soy insuficiente". Esa pequeña distancia cognitiva es terapéutica. Luego busca evidencia real en contra: ¿qué has logrado que parecía imposible?',
+        versiculo:'"Todo lo puedo en Cristo que me fortalece."',referencia:'Filipenses 4:13'}}},
+    { id:'perdida', keys:['perdida','no sé qué quiero','sin dirección','confundida','no sé qué hacer','desorientada','sin propósito','para qué','no tiene sentido'],
+      r(){return{emocion:'Desorientación y búsqueda',
+        empatia:'Sentirse perdida no significa que no haya camino — a veces significa que estás en una curva y aún no puedes ver lo que sigue. Esta sensación suele preceder a claridades importantes. No es el final de algo; puede ser el principio.',
+        orientacion:'En la Terapia de Aceptación y Compromiso, cuando no sabemos hacia dónde ir, volvemos a los valores. Pregúntate: ¿Qué tipo de persona quiero ser, independientemente de lo que logre? ¿Qué actividades me hacen sentir más auténtica? Esas respuestas son tu brújula cuando el GPS no funciona.',
+        versiculo:'"Confía en el Señor de todo corazón y no te apoyes en tu propio entendimiento. Él te mostrará el camino."',referencia:'Proverbios 3:5-6'}}},
+    { id:'cansancio', keys:['cansada','agotada','sin energía','exhausta','no tengo fuerzas','burnout','quemada','necesito descansar','dormí poco','no dormí','sin fuerzas'],
+      r(){return{emocion:'Agotamiento profundo',
+        empatia:'El agotamiento que describes no es pereza — es tu cuerpo enviando una señal clara de que llegó a su límite. Ignorar esa señal no es fortaleza; respetarla sí lo es. Mereces descanso no como recompensa por producir, sino simplemente por ser humana.',
+        orientacion:'El cerebro no puede aprender ni procesar emociones sin descanso adecuado. Hoy prioriza: apaga pantallas 45 minutos antes de dormir, crea un ritual de cierre del día, y duerme con la habitación oscura. El autocuidado no es opcional — es ético, especialmente como futura psicóloga.',
+        versiculo:'"El Señor es mi pastor; nada me falta. En verdes prados me hace descansar; me infunde nuevas fuerzas."',referencia:'Salmo 23:1-3'}}},
+    { id:'esperanza', keys:['esperanza','esperanzada','ilusionada','emocionada','con ganas','motivada','feliz','contenta','agradecida','gratitud','bendecida','muy bien','genial','me siento bien'],
+      r(){return{emocion:'Esperanza y bienestar',
+        empatia:'Qué regalo es leer esto. La alegría y la esperanza que describes son igual de reales y válidas que cualquier dificultad — y merecen ser celebradas con intención, no pasadas por alto.',
+        orientacion:'La ciencia del bienestar muestra que compartir emociones positivas con otros amplifica sus efectos. Hoy, comparte lo que te tiene esperanzada con alguien que te importe. Y toma un momento para escribir exactamente qué genera esta sensación — para volver a eso en días difíciles.',
+        versiculo:'"Este es el día que hizo el Señor; regocijémonos y alegrémonos en él."',referencia:'Salmo 118:24'}}},
+    { id:'estudios', keys:['estudiar','estudio','examen','universidad','carrera','psicología','clases','tarea','no entiendo','materia','profesor','parcial','tesis','práctica clínica'],
+      r(){return{emocion:'Desafíos en la formación',
+        empatia:'El camino de formarse como psicóloga clínica es de los más exigentes que existen — no solo intelectualmente, sino emocionalmente. Se te pide aprender sobre el sufrimiento humano mientras también vives tu propia humanidad. Eso es mucho, y tiene sentido que a veces se sienta pesado.',
+        orientacion:'Tu cerebro consolida lo que aprendes durante los descansos — no durante el estudio continuo. Estudia en bloques de 25-45 minutos con descansos reales de 10 (técnica Pomodoro). Además, nota qué temas te activan emocionalmente: ese material es valioso para tu desarrollo como futura terapeuta.',
+        versiculo:'"Todo lo que te venga a la mano para hacer, hazlo con todo empeño."',referencia:'Eclesiastés 9:10'}}},
+    { id:'relaciones', keys:['pelea','discusión','mi mamá','mi papá','familia','amigas','amigos','me lastimaron','me hirieron','traicionaron','ruptura','novio','relación','nadie me entiende'],
+      r(){return{emocion:'Dolor relacional',
+        empatia:'Las heridas que vienen de personas que amamos son de las más profundas que existen — porque vienen del lugar donde más somos vulnerables. El dolor que sientes es completamente válido. No tienes que minimizarlo ni justificarlo.',
+        orientacion:'La comunicación asertiva es clave: expresar lo que sientes en primera persona ("yo me siento... cuando..."), sin acusar ni minimizarte. También identifica qué necesitas tú — no solo qué hizo el otro. Los límites no son muros; son la estructura que permite que las relaciones existan con respeto mutuo.',
+        versiculo:'"Sopórtense mutuamente y perdónense unos a otros. Así como el Señor los perdonó, perdonen también ustedes."',referencia:'Colosenses 3:13'}}},
+    { id:'default', keys:[],
+      r(){return{emocion:'Aquí contigo',
+        empatia:'Gracias por compartir eso conmigo. Estoy aquí, escuchándote con atención y sin juicio. Lo que describes importa, y merece espacio y cuidado.',
+        orientacion:'A veces el primer paso más importante es simplemente nombrar lo que estamos viviendo. Solo poner esto en palabras ya es un acto de valentía. ¿Puedes contarme un poco más sobre cómo te has estado sintiendo?',
+        versiculo:'"El Señor mismo marchará al frente de ti y estará contigo; nunca te dejará ni te abandonará."',referencia:'Deuteronomio 31:8'}}}
+  ],
+  detect(text){
+    const t = text.toLowerCase();
+    for(const p of this.patterns){ if(p.id==='default')continue; if(p.keys.some(k=>t.includes(k)))return p; }
+    return this.patterns.find(p=>p.id==='default');
+  }
+};
+
+/* ═══ DEVOCIONALES ═══ */
+const DEV=[
+  {theme:'🌱 Nuevos comienzos',heroGrad:'linear-gradient(148deg,#0E1820,#1A3028,#1E4035)',v:'"Sé fuerte y valiente. No tengas miedo ni te desanimes, porque el Señor tu Dios estará contigo dondequiera que vayas."',r:'Josué 1:9',v2:'"El SEÑOR afirma los pasos del hombre bueno y se deleita en su camino."',r2:'Salmo 37:23',psych:'La neurociencia confirma que la valentía no elimina el miedo — lo regula. El córtex prefrontal aprende a responder en lugar de solo reaccionar. Cada vez que actúas a pesar del miedo, entrenas tu cerebro para la resiliencia.',rf:'Hay momentos donde Dios habla no con suavidad, sino con claridad: "Ve." No porque el camino sea sencillo, sino porque Él ya lo recorrió antes que tú. La valentía que se te pide no es la ausencia de miedo — es decidir que el llamado es más grande que el temor.',heart:'Hoy, si hay algo que has estado posponiendo por miedo, pregúntate: ¿qué diría Dios sobre ese paso? Probablemente ya lo sabes.',tera:'Desde la Terapia de Aceptación y Compromiso (ACT), el miedo no es el enemigo — la evasión sí lo es. Cada vez que evitamos lo que nos da miedo, le damos más poder. El antídoto es moverse con él hacia lo que importa.',act:'Escribe una cosa que has querido hacer y que el miedo ha bloqueado. Debajo escribe: "A pesar del miedo, esto importa porque..." Guárdalo. Léelo mañana.',p:'Señor, dame el valor de dar el siguiente paso aunque no pueda ver el camino completo. Recuérdame que Tu presencia no depende de mi valentía. Camino en Tu fortaleza, no en la mía. Amén.'},
+  {theme:'🕊 Soltar la ansiedad',heroGrad:'linear-gradient(148deg,#1A2030,#1A2D42,#253F5C)',v:'"No se preocupen por nada; en cambio, oren por todo. Díganle a Dios lo que necesitan y denle gracias por todo lo que él ha hecho."',r:'Filipenses 4:6',v2:'"Echa sobre el Señor tu carga, y él te sustentará."',r2:'Salmo 55:22',psych:'La ansiedad activa el sistema nervioso simpático — el modo "peligro". La oración y la gratitud activan el parasimpático — el modo "seguridad". No es solo espiritual: es neurobiología. Tu cerebro cambia literalmente cuando oras con gratitud.',rf:'La ansiedad no es una señal de poca fe. Es una señal de que eres humana. Dios no dice "no estés ansiosa" como un reproche — lo dice como una invitación: tráeme eso. No tienes que tenerlo resuelto para venir a Él.',heart:'Hoy, en lugar de luchar contra la ansiedad, intenta nombrarla: "Estoy sintiendo ansiedad sobre..." Solo nombrarla reduce su intensidad. La ciencia lo llama "affect labeling".',tera:'La TCC nos enseña a identificar pensamientos automáticos: "¿Qué me está diciendo mi mente ahora? ¿Es un hecho o una interpretación? ¿Cuál es la evidencia real?" No para silenciar la mente, sino para no creerle todo a ciegas.',act:'Haz el ejercicio 3-3-3: nombra 3 cosas que ves, 3 sonidos que escuchas, y mueve 3 partes de tu cuerpo. Es anclaje rápido que regresa el sistema nervioso al presente.',p:'Padre, te traigo mi corazón ansioso ahora mismo. Suelto lo que no puedo controlar. Reemplaza mi preocupación con Tu paz — esa que no tiene lógica pero que es real. Amén.'},
+  {theme:'🌿 Confiar en el proceso',heroGrad:'linear-gradient(148deg,#1A2418,#1E3020,#253A28)',v:'"Confía en el Señor de todo corazón y no te apoyes en tu propio entendimiento. Búscalo en todo lo que hagas y él te mostrará el camino."',r:'Proverbios 3:5-6',v2:'"Porque mis pensamientos no son vuestros pensamientos, ni vuestros caminos mis caminos."',r2:'Isaías 55:8',psych:'La intolerancia a la incertidumbre es uno de los principales factores de la ansiedad crónica. Aprender a soltar el control no es debilidad — es una habilidad que se puede entrenar. La psicología lo llama "flexibilidad psicológica".',rf:'Hay una diferencia entre entender el camino y caminar en él. Dios raramente nos da el mapa completo — nos da el siguiente paso. La confianza no es saber a dónde vas, es creer en quién te guía.',heart:'¿Hay alguna situación donde llevas demasiado tiempo intentando "entender" en lugar de simplemente confiar? Hoy puedes soltar el análisis por un momento.',tera:'La rumiación rara vez produce soluciones nuevas. Lo que sí ayuda es la acción comprometida: "Dado que no puedo controlar el resultado, ¿qué SÍ puedo hacer hoy que esté alineado con mis valores?"',act:'Escribe en papel lo que estás intentando controlar que está fuera de tu control. Luego traza una línea y escribe al lado lo que SÍ depende de ti hoy. Enfoca tu energía ahí.',p:'Dios, hoy elijo confiar en Ti más de lo que confío en mi propio análisis. Cuando sienta la necesidad de tener todo resuelto, recuérdame que Tu plan supera mi comprensión. Amén.'},
+  {theme:'💛 El regalo del descanso',heroGrad:'linear-gradient(148deg,#2A2018,#3A2E1A,#4A3E20)',v:'"El Señor es mi pastor; nada me falta. En verdes prados me hace descansar; junto a tranquilas aguas me conduce."',r:'Salmo 23:1-2',v2:'"En vano madrugan ustedes... pues Dios concede el sueño a sus amados."',r2:'Salmo 127:2',psych:'El sistema nervioso autónomo necesita períodos de recuperación. La cultura de la productividad constante es científicamente dañina. Sin descanso, la corteza prefrontal — responsable de decisiones y empatía — se deteriora.',rf:'Que Dios lleve a su pueblo a "verdes prados" no es un detalle poético — es un mandato de cuidado. El Pastor no solo guía; también detiene, hace descansar, conduce al agua tranquila. Si estás corriendo sin parar, quizás el Pastor te esté invitando a detenerte hoy.',heart:'¿Cuándo fue la última vez que descansaste de verdad — no por agotamiento, sino por elección? ¿Qué se lo impide?',tera:'El burnout en futuros profesionales de salud mental es alarmantemente alto. Cuidar de ti misma no es opcional — es ético. Una terapeuta agotada no puede dar lo mejor a sus pacientes. El autocuidado empieza hoy, en formación.',act:'Programa ahora mismo 20 minutos para hoy que sean solo tuyos: sin pantallas, sin listas, sin productividad. Solo ser. Si te sientes culpable haciéndolo, anota esa culpa y trabájala.',p:'Pastor, llévame hoy a los lugares donde mi alma pueda respirar. No necesito ganarme Tu cuidado. Tú me restauras simplemente porque me amas. Ayúdame a recibir el descanso sin culpa. Amén.'},
+  {theme:'💪 Fuerza y dignidad',heroGrad:'linear-gradient(148deg,#2A1830,#3A2240,#4A2E50)',v:'"Se viste de fuerza y dignidad, y afronta el mañana con alegría."',r:'Proverbios 31:25',v2:'"Pero los que confían en el Señor renovarán sus fuerzas; volarán como las águilas."',r2:'Isaías 40:31',psych:'La autocompasión — tratarse con la misma bondad que darías a una amiga — está científicamente relacionada con mayor resiliencia, menor ansiedad, y mejor desempeño académico. La dureza contigo misma no te hace más fuerte; te agota.',rf:'La mujer de Proverbios 31 no afronta el mañana con miedo — lo afronta con alegría. Eso no es ingenuidad; es confianza profunda. Es el resultado de conocer quién eres y de quién eres.',heart:'¿Cómo te hablas a ti misma cuando cometes un error? ¿Le hablarías así a alguien que amas? Hoy, practica hablarte como lo haría alguien que genuinamente te quiere.',tera:'Kristin Neff encontró que la autocompasión reduce el miedo al fracaso y aumenta la motivación intrínseca. Ser gentil contigo misma no es debilidad — es una decisión terapéutica y científicamente respaldada.',act:'Escribe una carta de 5 minutos de tu yo futuro al yo presente. Tu versión de dentro de 5 años escribiéndote hoy. ¿Qué te diría? ¿Qué vería en ti que tú aún no puedes ver?',p:'Señor, vísteme hoy con la fortaleza que solo viene de saber que soy Tuya. Ayúdame a verme con los ojos con que Tú me ves — con amor y sin condena. Amén.'},
+  {theme:'🕯 Cuando estás cansada',heroGrad:'linear-gradient(148deg,#1A1E28,#222C3C,#2A3848)',v:'"Vengan a mí todos ustedes que están cansados y agobiados, y yo les daré descanso."',r:'Mateo 11:28',v2:'"Él fortalece al cansado y acrecienta las fuerzas del débil."',r2:'Isaías 40:29',psych:'El agotamiento emocional — una de las tres dimensiones del burnout — se caracteriza por sentirse vacía de recursos emocionales. No es flojera ni falta de vocación. Es una señal de que el sistema está en deuda de energía.',rf:'Jesús no le pide al cansado que se recupere primero y luego venga. Dice: ven cansada. Hay algo profundamente liberador en una invitación que no exige presentabilidad.',heart:'Si estás cansada hoy, eso no significa que estás fallando. Significa que has estado dando. Y hay alguien que ve eso y quiere darte lo que necesitas para seguir.',tera:'Cuando estamos agotadas, el cerebro tiende a rumiar. El "defusion" de ACT ayuda: en lugar de "soy un fracaso", practicar "estoy teniendo el pensamiento de que soy un fracaso". Esa pequeña distancia lo cambia todo.',act:'Pregúntate honestamente: "Si una amiga íntima me describiera cómo he estado esta semana, ¿qué diría?" A veces necesitamos esa perspectiva exterior para ver lo que no podemos ver desde adentro.',p:'Jesús, estoy cansada. Te traigo el peso que he estado cargando. Acepto Tu descanso — no el de haber terminado, sino la paz que dice: es suficiente. Yo soy suficiente. Amén.'},
+  {theme:'🌅 Un futuro con esperanza',heroGrad:'linear-gradient(148deg,#1A2830,#1E3840,#244850)',v:'"Porque yo sé los planes que tengo para ustedes — planes de bienestar y no de calamidad, para darles un futuro y una esperanza."',r:'Jeremías 29:11',v2:'"La esperanza que se demora enferma el corazón, pero el deseo cumplido es árbol de vida."',r2:'Proverbios 13:12',psych:'La esperanza es más que un sentimiento — es una competencia cognitiva. La psicología positiva la define como: tener metas significativas, creer que se pueden alcanzar, y encontrar caminos cuando los obstáculos aparecen. Se puede entrenar.',rf:'Este versículo fue hablado a personas en el exilio — que lo habían perdido todo. Y Dios habla en ese contexto: "Tengo planes." No esperanzas vagas. Planes. Para ti.',heart:'¿Qué imagen tienes de tu futuro en 5 años? ¿Esa imagen te da miedo o te da energía? Cualquiera de las dos respuestas es válida — y merece atención.',tera:'Viktor Frankl encontró que las personas que sobrevivían tenían algo en común: un sentido de propósito futuro. El propósito no elimina el sufrimiento — le da significado. ¿Cuál es el propósito que te sostiene?',act:'Escribe una descripción detallada de tu vida en 5 años si todo sale bien. No lo que "debería" pasar — lo que realmente esperas y deseas. Sé específica. Esa imagen tiene poder.',p:'Padre, creo que tienes un plan para mi vida aunque no pueda verlo hoy. Gracias porque mi confusión no es Tu confusión. Ancládame en la esperanza de un futuro que Tú ya estás preparando. Amén.'}
+];
+
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+const QS=['¿Qué es lo que estás cargando hoy que no te has dado permiso de soltar?','Si pudieras decirle una cosa honesta a Dios ahora mismo, ¿cuál sería?','¿Dónde en tu vida te sientes más tú misma?','¿Cómo se vería tratarte con la misma ternura que ofreces a los demás?','¿Qué pequeña cosa te genera gratitud y que casi olvidaste notar?','¿Qué miedo ha estado hablando más fuerte en tu vida últimamente?','¿Quién en tu vida necesita tu presencia más que tus respuestas?','Si Dios le escribiera una nota a tu corazón hoy, ¿qué crees que diría?','¿En qué capítulo de tu vida estás ahora? ¿Qué esperas que venga después?','¿Qué parte de ti has estado intentando esconder? ¿Puedes mostrarla hoy?','¿Qué aprendiste de ti misma esta semana, aunque haya sido difícil?','¿Qué necesita tu yo de 10 años más joven escuchar de ti hoy?'];
+
+const AFIRMACIONES=['"Soy capaz de sostener el dolor ajeno porque primero aprendí a sostener el mío."','"Mi sensibilidad no me hace menos profesional — me hace más humana."','"Fui llamada a esto antes de que supiera su nombre."','"Cada teoría que aprendo es una nueva forma de amar mejor a las personas."','"No tengo que ser perfecta para ser transformadora."','"Mi fe y mi ciencia no se contradicen — se complementan."','"El cuidado que doy también me lo merece a mí misma."','"Soy digna del camino que elegí."','"Los días difíciles de estudio son los que me están formando para los momentos que importan."','"No estoy sola en este camino — Dios va delante."','"Mi historia personal es una de mis herramientas más poderosas."','"Puedo aprender de mis errores sin destruirme con ellos."','"Escuchar es un acto de amor, y yo sé hacerlo extraordinariamente bien."','"El presente me es suficiente. El futuro está en buenas manos."'];
+
+const DECISION_DATE = new Date('2026-03-24');
+let breathOn=false,bTimer=null,bCycles=0,qIdx=0,affIdx=0;
+
+/* ── SPLASH ── */
+function enterApp(){
+  const s=document.getElementById('splash');s.classList.add('out');
+  setTimeout(()=>{s.style.display='none';document.getElementById('app').style.display='block';initApp();},1200);
+}
+
+/* ── INIT ── */
+function initApp(){
+  const now=new Date();
+  const ds=now.toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('tb-date').textContent=ds;
+  document.getElementById('devot-date').textContent=ds;
+
+  const di=now.getDay();const dv=DEV[di];
+  const sh=dv.v.length>90?dv.v.substring(0,90)+'..."':dv.v;
+  document.getElementById('h-verse').textContent=sh+' — '+dv.r;
+  document.getElementById('vod-t').textContent=dv.v;
+  document.getElementById('vod-r').textContent='— '+dv.r;
+  document.getElementById('devot-hero-bg').style.background=dv.heroGrad;
+  document.getElementById('dev-theme-tag').textContent=dv.theme;
+  document.getElementById('dv-t').textContent=dv.v;
+  document.getElementById('dv-r').textContent='— '+dv.r;
+  document.getElementById('dev-verse-secondary').textContent=dv.v2;
+  document.getElementById('dev-verse-secondary-r').textContent='— '+dv.r2;
+  document.getElementById('dev-psych-connection').textContent=dv.psych;
+  document.getElementById('dv-ref').textContent=dv.rf;
+  document.getElementById('dev-heart-msg').textContent=dv.heart;
+  document.getElementById('dev-tera-text').textContent=dv.tera;
+  document.getElementById('dev-act-text').textContent=dv.act;
+  document.getElementById('dv-ora').textContent=dv.p;
+
+  qIdx=Math.floor(Math.random()*QS.length);
+  document.getElementById('sprom').textContent='"'+QS[qIdx]+'"';
+  affIdx=Math.floor(Math.random()*AFIRMACIONES.length);
+  document.getElementById('aff-text').textContent=AFIRMACIONES[affIdx];
+
+  const today=now.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dc-date-text').textContent=today;
+  document.getElementById('ntl-date-1').textContent=today;
+  const diffMs=now-DECISION_DATE;
+  const diffDays=Math.max(1,Math.floor(diffMs/(1000*60*60*24)));
+  document.getElementById('dc-days').textContent=diffDays;
+
+  buildWeek();renderStats();renderTL();renderGA();updateHS();
+  const f=localStorage.getItem('lumina_foto');if(f)showFoto(f);
+  spawnSparkles();
+}
+
+/* ── NAV ── */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='prog'){renderStats();renderTL();renderGA();}
+  if(id==='home')updateHS();
+}
+
+/* ── DEVOCIONAL ── */
+function dTab(btn,panel){document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.dpanel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('dp-'+panel).classList.add('active');}
+function buildWeek(){const now=new Date();const g=document.getElementById('wk-grid');g.innerHTML='';for(let i=0;i<7;i++){const dv=DEV[i];const d=document.createElement('div');d.className='wd'+(i===now.getDay()?' today':'');d.innerHTML=`<div class="wdl">${DIAS[i]}</div><div class="wdn">${i+1}</div>`;d.onclick=()=>{document.getElementById('wk-theme').textContent=dv.theme;document.getElementById('wk-txt').textContent=dv.v;document.getElementById('wk-ref').textContent='— '+dv.r;document.getElementById('wk-det').style.display='block';};g.appendChild(d);}}
+
+/* ── CHAT CON IA OFFLINE ── */
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,128)+'px';}
+function qm(el,txt){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel'));el.classList.add('sel');document.getElementById('cinp').value=txt;document.getElementById('cinp').focus();}
+
+function sendChat(){
+  const inp=document.getElementById('cinp');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';inp.style.height='auto';
+  addUserMsg(txt);
+  const n=parseInt(localStorage.getItem('lumina_chats')||'0')+1;
+  localStorage.setItem('lumina_chats',n);
+  addTL('💬 Chat: "'+txt.substring(0,50)+(txt.length>50?'...':'')+'"');
+  updateHS();
+  document.getElementById('typing').style.display='flex';
+  scrollChat();
+  const delay=900+Math.random()*800;
+  setTimeout(()=>{
+    const pattern=PSYCH.detect(txt);
+    const resp=pattern.r();
+    document.getElementById('typing').style.display='none';
+    addAIMsg(resp);
+  },delay);
+}
+
+function addUserMsg(txt){const w=document.getElementById('msgs');const t=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});const d=document.createElement('div');d.className='mrow u';d.innerHTML=`<div class="mav">✿</div><div class="mc"><div class="mb">${esc(txt)}</div><div class="mtime" style="text-align:right">${t}</div></div>`;w.appendChild(d);scrollChat();}
+
+function addAIMsg(r){
+  const w=document.getElementById('msgs');const t=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  const d=document.createElement('div');d.className='mrow';
+  d.innerHTML=`<div class="mav">✦</div><div class="mc"><div class="mb">
+    <div class="ai-tag">✦ ${esc(r.emocion)}</div>
+    <p style="margin:0 0 9px;font-size:14px;line-height:1.82">${esc(r.empatia)}</p>
+    ${r.orientacion?`<div class="ai-tool"><div class="ai-tool-lbl">🧠 Orientación · Herramienta</div><div class="ai-tool-txt">${esc(r.orientacion)}</div></div>`:''}
+    ${r.versiculo?`<div class="vbox"><div class="vbt">${esc(r.versiculo)}</div><div class="vbr">— ${esc(r.referencia)}</div></div>`:''}
+  </div><div class="mtime">${t}</div></div>`;
+  w.appendChild(d);scrollChat();
+}
+
+function scrollChat(){setTimeout(()=>{const w=document.getElementById('msgs');if(w)w.scrollTop=w.scrollHeight;},80);}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+/* ── RESPIRACIÓN ── */
+function toggleBreath(){if(breathOn)stopBreath();else startBreath();}
+function startBreath(){breathOn=true;bCycles=0;document.getElementById('bbtn').textContent='Detener';runPhase('inhale');}
+function runPhase(phase){
+  if(!breathOn)return;
+  const c=document.getElementById('bc'),em=document.getElementById('bem'),w=document.getElementById('bw'),bar=document.getElementById('bbar');
+  const P={inhale:{d:4000,l:'Inhala...',i:'🌬',n:'hold',cl:'exp'},hold:{d:4000,l:'Sostén...',i:'✦',n:'exhale',cl:''},exhale:{d:6000,l:'Exhala...',i:'😌',n:'inhale',cl:'con'}};
+  const p=P[phase];
+  c.className='b-c '+p.cl;em.textContent=p.i;w.textContent=p.l;
+  bar.style.transition='none';bar.style.width='0%';
+  setTimeout(()=>{bar.style.transition=`width ${p.d}ms linear`;bar.style.width='100%';},30);
+  bTimer=setTimeout(()=>{if(!breathOn)return;if(phase==='exhale'){bCycles++;document.getElementById('bcy').textContent='Ciclos completados: '+bCycles;const n=parseInt(localStorage.getItem('lumina_breath')||'0')+1;localStorage.setItem('lumina_breath',n);addTL('🌬 Ciclo de respiración completado');}runPhase(p.n);},p.d);
+}
+function stopBreath(){breathOn=false;clearTimeout(bTimer);document.getElementById('bbtn').textContent='Iniciar';document.getElementById('bw').textContent='Pausa';document.getElementById('bem').textContent='✦';document.getElementById('bc').className='b-c';document.getElementById('bbar').style.width='0%';}
+function resetBreath(){stopBreath();document.getElementById('bw').textContent='Presiona iniciar';bCycles=0;document.getElementById('bcy').textContent='Ciclos completados: 0';}
+
+/* ── BODY SCAN ── */
+function toggleBSS(el){el.classList.toggle('done');}
+function resetBodyScan(){document.querySelectorAll('.bss').forEach(b=>b.classList.remove('done'));}
+
+/* ── 5 SENTIDOS ── */
+function saveSenses(){const inputs=document.querySelectorAll('.sense-input');const vals=Array.from(inputs).map(i=>i.value.trim()).filter(Boolean);if(!vals.length){toast('Escribe al menos una percepción ✦');return;}addTL('🌍 Anclaje 5-4-3-2-1 completado');inputs.forEach(i=>i.value='');toast('Momento de anclaje guardado ✦');}
+
+/* ── CARTA AL MIEDO ── */
+function saveFearLetter(){const txt=document.getElementById('fear-letter').value.trim();if(!txt){toast('Escribe algo primero ✦');return;}addTL('✉️ Carta al miedo escrita');document.getElementById('fear-letter').value='';toast('Carta soltada y guardada ✦');}
+
+/* ── AFIRMACIONES ── */
+function nextAffirmation(){affIdx=(affIdx+1)%AFIRMACIONES.length;const box=document.getElementById('aff-text');box.style.transition='opacity .2s';box.style.opacity='0';setTimeout(()=>{box.textContent=AFIRMACIONES[affIdx];box.style.opacity='1';},200);}
+function saveAffirmation(){addTL('🌟 Afirmación guardada: '+AFIRMACIONES[affIdx].substring(0,50));toast('Afirmación guardada en tu camino ✦');}
+
+/* ── GRATITUD ── */
+function saveGrat(){const g1=document.getElementById('g1').value.trim(),g2=document.getElementById('g2').value.trim(),g3=document.getElementById('g3').value.trim();const items=[g1,g2,g3].filter(Boolean);if(!items.length){toast('Escribe al menos una gratitud ✦');return;}const list=JSON.parse(localStorage.getItem('lumina_grat')||'[]');list.unshift({date:new Date().toISOString(),items});localStorage.setItem('lumina_grat',JSON.stringify(list.slice(0,60)));const n=parseInt(localStorage.getItem('lumina_grat_n')||'0')+items.length;localStorage.setItem('lumina_grat_n',n);addTL('✨ Gratitud: '+items.join(' · '));document.getElementById('g1').value='';document.getElementById('g2').value='';document.getElementById('g3').value='';toast('Ofrecida con gratitud ✦');updateHS();}
+
+/* ── EMOCIONES ── */
+function emo(btn,name,msg){document.querySelectorAll('.eb').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');const b=document.getElementById('cmsg');b.textContent=msg;b.classList.add('show');const n=parseInt(localStorage.getItem('lumina_checks')||'0')+1;localStorage.setItem('lumina_checks',n);addTL('💙 Chequeo emocional: '+name);}
+
+/* ── SOUL PROMPTS ── */
+function newPrompt(){qIdx=(qIdx+1)%QS.length;document.getElementById('sprom').textContent='"'+QS[qIdx]+'"';document.getElementById('sans').value='';}
+function saveSoul(){const ans=document.getElementById('sans').value.trim();if(!ans){toast('Escribe algo primero ✦');return;}const notes=JSON.parse(localStorage.getItem('lumina_notes')||'[]');notes.unshift({date:new Date().toISOString(),prompt:QS[qIdx],answer:ans});localStorage.setItem('lumina_notes',JSON.stringify(notes.slice(0,40)));addTL('🌸 Nota del alma: "'+ans.substring(0,55)+(ans.length>55?'...' : '"'));document.getElementById('sans').value='';toast('Guardada en tu diario ✦');updateHS();}
+
+/* ── STATS / TIMELINE ── */
+function addTL(txt){const e=JSON.parse(localStorage.getItem('lumina_tl')||'[]');e.unshift({date:new Date().toISOString(),txt});localStorage.setItem('lumina_tl',JSON.stringify(e.slice(0,60)));}
+function renderTL(){const e=JSON.parse(localStorage.getItem('lumina_tl')||'[]'),el=document.getElementById('tl-list');if(!e.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-soft);font-size:14px;font-family:\'Cormorant Garamond\',serif;font-style:italic">Tu camino aparecerá aquí.</div>';return;}el.innerHTML=e.slice(0,10).map(x=>{const d=new Date(x.date);const ds=d.toLocaleDateString('es-ES',{month:'short',day:'numeric'})+' '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});return`<div class="tle"><div class="tld"></div><div class="tldt">${ds}</div><div class="tlt">${esc(x.txt)}</div></div>`;}).join('');}
+function renderGA(){const list=JSON.parse(localStorage.getItem('lumina_grat')||'[]'),el=document.getElementById('ga-list');if(!list.length){el.innerHTML='<div style="text-align:center;padding:20px;color:var(--text-soft);font-size:14px;font-family:\'Cormorant Garamond\',serif;font-style:italic">Tus gratitudes aparecerán aquí.</div>';return;}el.innerHTML=list.slice(0,5).map(g=>{const d=new Date(g.date);const ds=d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});return`<div class="gai"><div class="gai-d">${ds}</div>${g.items.map(i=>`<div class="gai-i">${esc(i)}</div>`).join('')}</div>`;}).join('');}
+function renderStats(){document.getElementById('st-c').textContent=localStorage.getItem('lumina_chats')||'0';document.getElementById('st-g').textContent=localStorage.getItem('lumina_grat_n')||'0';document.getElementById('st-b').textContent=localStorage.getItem('lumina_breath')||'0';document.getElementById('st-n').textContent=(JSON.parse(localStorage.getItem('lumina_notes')||'[]')).length;}
+function updateHS(){document.getElementById('hs-c').textContent=localStorage.getItem('lumina_chats')||'0';document.getElementById('hs-g').textContent=localStorage.getItem('lumina_grat_n')||'0';document.getElementById('hs-b').textContent=localStorage.getItem('lumina_breath')||'0';document.getElementById('hs-n').textContent=(JSON.parse(localStorage.getItem('lumina_notes')||'[]')).length;}
+
+/* ── FOTO ── */
+function fotoOk(){document.getElementById('foto-ph').style.display='none';document.getElementById('foto-img').style.display='block';document.getElementById('foto-h').textContent='Toca la foto para cambiarla ✦';}
+function loadFoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{localStorage.setItem('lumina_foto',ev.target.result);showFoto(ev.target.result);toast('Foto guardada con amor ✦');};r.readAsDataURL(f);}
+function showFoto(src){document.getElementById('foto-ph').style.display='none';const i=document.getElementById('foto-img');i.src=src;i.style.display='block';document.getElementById('foto-h').textContent='Toca la foto para cambiarla ✦';}
+
+/* ── SPARKLES & TOAST ── */
+function spawnSparkles(){const w=document.querySelector('.nat-wrap');if(!w)return;for(let i=0;i<16;i++){const s=document.createElement('div');s.className='sparkle';const sz=2+Math.random()*4;s.style.cssText=`left:${Math.random()*92}%;top:${35+Math.random()*55}%;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*6}s;animation-duration:${5+Math.random()*5}s;`;w.appendChild(s);}}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200);}
+</script>
+</body>
+</html>
